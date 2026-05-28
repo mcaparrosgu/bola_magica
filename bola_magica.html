@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎱 Bola Mágica</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Lora:ital@1&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== VARIABLES DE COLOR ===== */
+    :root {
+      --negro:    #0a0a0f;
+      --morado:   #4a0080;
+      --azul:     #1a0050;
+      --cyan:     #7df9ff;
+      --blanco:   #f0e6ff;
+      --gris:     #888;
+    }
+
+    /* ===== BASE ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--negro);
+      /* Fondo con estrellas pequeñas usando radial-gradient */
+      background-image:
+        radial-gradient(circle at 20% 30%, var(--morado) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, var(--azul) 0%, transparent 40%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cinzel', serif;
+      color: var(--blanco);
+      gap: 30px;
+      padding: 20px;
+    }
+
+    /* ===== TÍTULO ===== */
+    h1 {
+      font-size: 2.2rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      text-shadow: 0 0 20px var(--cyan), 0 0 40px var(--morado);
+    }
+
+    /* ===== CAMPO DE PREGUNTA ===== */
+    .pregunta-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .pregunta-box label {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      color: var(--gris);
+      font-size: 0.95rem;
+    }
+
+    .pregunta-box input {
+      width: 100%;
+      padding: 12px 20px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(125, 249, 255, 0.3);
+      border-radius: 30px;
+      color: var(--blanco);
+      font-family: 'Lora', serif;
+      font-size: 1rem;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .pregunta-box input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px rgba(125, 249, 255, 0.2);
+    }
+
+    /* ===== LA BOLA ===== */
+    .bola-contenedor {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      cursor: pointer;
+    }
+
+    /* Círculo negro exterior */
+    .bola {
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2a2a3a, #000000);
+      box-shadow:
+        0 10px 40px rgba(0,0,0,0.9),
+        inset 0 -5px 20px rgba(74, 0, 128, 0.4),
+        0 0 0 3px #1a1a2e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s;
+    }
+
+    /* Círculo azul interior */
+    .bola-interior {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 40%, #2244aa, #0a0a50);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(125, 249, 255, 0.3);
+    }
+
+    /* El número 8 que aparece al principio */
+    .numero-ocho {
+      font-size: 3rem;
+      color: var(--blanco);
+      opacity: 0.8;
+      transition: opacity 0.3s;
+    }
+
+    /* La respuesta que aparece dentro */
+    .respuesta-texto {
+      display: none;           /* oculto por defecto */
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 0.72rem;
+      color: var(--cyan);
+      text-align: center;
+      padding: 8px;
+      line-height: 1.4;
+      text-shadow: 0 0 8px var(--cyan);
+      animation: aparecer 0.6s ease;
+    }
+
+    /* ===== ANIMACIÓN DE SACUDIDA ===== */
+    @keyframes sacudir {
+      0%   { transform: rotate(0deg); }
+      15%  { transform: rotate(-12deg) scale(1.05); }
+      30%  { transform: rotate(12deg) scale(1.08); }
+      45%  { transform: rotate(-8deg) scale(1.05); }
+      60%  { transform: rotate(8deg) scale(1.03); }
+      75%  { transform: rotate(-4deg); }
+      90%  { transform: rotate(4deg); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; transform: scale(0.8); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* Clase que se añade con JavaScript para activar la sacudida */
+    .sacudiendo {
+      animation: sacudir 0.8s ease;
+    }
+
+    /* ===== BOTONES ===== */
+    .botones {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    button {
+      padding: 13px 28px;
+      border-radius: 30px;
+      border: none;
+      font-family: 'Cinzel', serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    /* Botón principal (morado brillante) */
+    #btn-respuesta {
+      background: linear-gradient(135deg, var(--morado), #7a00cc);
+      color: white;
+      box-shadow: 0 4px 20px rgba(122, 0, 204, 0.5);
+    }
+
+    #btn-respuesta:hover {
+      box-shadow: 0 6px 28px rgba(122, 0, 204, 0.7);
+    }
+
+    /* Botón de reinicio (transparente con borde) */
+    #btn-reinicio {
+      background: transparent;
+      color: var(--gris);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    #btn-reinicio:hover {
+      border-color: rgba(255,255,255,0.5);
+      color: var(--blanco);
+    }
+
+    /* ===== MENSAJE DE ERROR ===== */
+    #aviso {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      color: #ff6b6b;
+      font-size: 0.85rem;
+      min-height: 20px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- TÍTULO -->
+  <h1>✦ Bola Mágica ✦</h1>
+
+  <!-- CAMPO PARA ESCRIBIR LA PREGUNTA -->
+  <div class="pregunta-box">
+    <label>Escribe tu pregunta al destino...</label>
+    <input
+      type="text"
+      id="input-pregunta"
+      placeholder="¿Conseguiré lo que deseo?"
+      maxlength="120"
+    />
+  </div>
+
+  <!-- AVISO si no escribe pregunta -->
+  <p id="aviso"></p>
+
+  <!-- LA BOLA MÁGICA -->
+  <div class="bola-contenedor" id="bola-contenedor">
+    <div class="bola" id="bola">
+      <div class="bola-interior" id="bola-interior">
+        <!-- El 8 visible al inicio -->
+        <span class="numero-ocho" id="numero-ocho">8</span>
+        <!-- La respuesta (oculta hasta que el usuario pregunte) -->
+        <span class="respuesta-texto" id="respuesta-texto"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTONES -->
+  <div class="botones">
+    <button id="btn-respuesta">🔮 Dime la respuesta</button>
+    <button id="btn-reinicio">↺ Vuelve a intentarlo</button>
+  </div>
+
+
+  <!-- ===== JAVASCRIPT ===== -->
+  <script>
+
+    // -------------------------------------------------------
+    // 1. LISTA DE RESPUESTAS POSIBLES
+    //    (como las de la bola mágica real, en español)
+    // -------------------------------------------------------
+    const respuestas = [
+      "Sí, definitivamente",
+      "Todo apunta que sí",
+      "Sin lugar a dudas",
+      "Puedes contar con ello",
+      "Los astros dicen que sí",
+      "Las señales son favorables",
+      "Es muy probable",
+      "Sí, pero no lo cuentes",
+      "Perspectivas poco claras",
+      "Vuelve a preguntar",
+      "Mejor no decirte ahora",
+      "No puedo predecirlo",
+      "Concéntrate y vuelve a preguntar",
+      "No cuentes con ello",
+      "Mi respuesta es no",
+      "Las fuentes dicen que no",
+      "No lo parece",
+      "Muy dudoso",
+    ];
+
+
+    // -------------------------------------------------------
+    // 2. CONSEGUIR LOS ELEMENTOS DEL HTML
+    //    (esto es como decirle a JavaScript dónde están las piezas)
+    // -------------------------------------------------------
+    const bola           = document.getElementById("bola");
+    const numeroOcho     = document.getElementById("numero-ocho");
+    const respuestaTexto = document.getElementById("respuesta-texto");
+    const btnRespuesta   = document.getElementById("btn-respuesta");
+    const btnReinicio    = document.getElementById("btn-reinicio");
+    const inputPregunta  = document.getElementById("input-pregunta");
+    const aviso          = document.getElementById("aviso");
+
+
+    // -------------------------------------------------------
+    // 3. FUNCIÓN PRINCIPAL: sacudir la bola y mostrar respuesta
+    // -------------------------------------------------------
+    function activarBola() {
+
+      // Si no escribió nada, mostramos un aviso y paramos
+      if (inputPregunta.value.trim() === "") {
+        aviso.textContent = "✦ Primero escribe tu pregunta...";
+        inputPregunta.focus();
+        return;
+      }
+
+      // Borramos el aviso de error (si lo había)
+      aviso.textContent = "";
+
+      // Escogemos una respuesta al azar de la lista
+      // Math.random() da un número entre 0 y 1
+      // Multiplicamos por el número de respuestas y redondeamos hacia abajo
+      const indice     = Math.floor(Math.random() * respuestas.length);
+      const respuesta  = respuestas[indice];
+
+      // Ocultamos el 8 y mostramos el texto de respuesta
+      numeroOcho.style.display     = "none";
+      respuestaTexto.style.display = "block";
+      respuestaTexto.textContent   = respuesta;
+
+      // Añadimos la clase CSS de sacudida
+      // (la animación dura 0.8s, luego la quitamos para poder repetirla)
+      bola.classList.add("sacudiendo");
+      setTimeout(function() {
+        bola.classList.remove("sacudiendo");
+      }, 800);  // 800 milisegundos = 0.8 segundos
+    }
+
+
+    // -------------------------------------------------------
+    // 4. FUNCIÓN DE REINICIO: volver al estado inicial
+    // -------------------------------------------------------
+    function reiniciar() {
+      // Mostramos el 8 y ocultamos la respuesta
+      numeroOcho.style.display     = "inline";
+      respuestaTexto.style.display = "none";
+      respuestaTexto.textContent   = "";
+
+      // Borramos la pregunta y el aviso
+      inputPregunta.value = "";
+      aviso.textContent   = "";
+
+      // Ponemos el cursor en el campo de texto
+      inputPregunta.focus();
+    }
+
+
+    // -------------------------------------------------------
+    // 5. CONECTAR LOS BOTONES CON LAS FUNCIONES
+    //    (esto hace que al hacer clic pase algo)
+    // -------------------------------------------------------
+    btnRespuesta.addEventListener("click", activarBola);
+    btnReinicio.addEventListener("click",  reiniciar);
+
+    // También se puede activar pulsando Enter en el teclado
+    inputPregunta.addEventListener("keydown", function(evento) {
+      if (evento.key === "Enter") {
+        activarBola();
+      }
+    });
+
+  </script>
+</body>
+</html>
